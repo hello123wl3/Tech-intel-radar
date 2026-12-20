@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>海外科技一手情报雷达 · 抖音口播选题工作台</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- 顶部导航栏 -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="radar-dot" title="本地服务运行中"></span>
+        <div>
+          <h1>海外科技一手情报雷达</h1>
+          <div class="brand-sub">
+            <span id="bjClock">北京时间 --:--:--</span>
+            <span class="sep">·</span>
+            <span id="proxyBadge" class="badge-muted">直连模式</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="search-wrap">
+          <input
+            type="text"
+            id="globalSearch"
+            placeholder="全局搜索标题、公司、模型或关键词..."
+            autocomplete="off"
+          />
+          <button id="clearSearchBtn" class="icon-btn hidden" title="清空搜索">✕</button>
+        </div>
+
+        <div class="time-filter" id="timeFilter" role="group" aria-label="时间筛选">
+          <button class="seg-btn" data-range="1h">近1小时</button>
+          <button class="seg-btn" data-range="6h">近6小时</button>
+          <button class="seg-btn active" data-range="24h">近24小时</button>
+          <button class="seg-btn" data-range="7d">近7天</button>
+          <button class="seg-btn" data-range="all">全部</button>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <label class="toggle-wrap" title="默认每 10 分钟自动刷新，保护免费 API 不被限流">
+          <input type="checkbox" id="autoRefreshToggle" checked />
+          <span>自动刷新</span>
+        </label>
+
+        <button id="refreshAllBtn" class="btn btn-primary" title="立即刷新所有情报源">
+          ↻ 立即刷新
+        </button>
+
+        <button id="openBookmarksBtn" class="btn btn-ghost">
+          ★ 收藏 <span id="bookmarkCount" class="pill">0</span>
+        </button>
+
+        <button id="openTopicPoolBtn" class="btn btn-accent">
+          🎬 我的选题池 <span id="topicPoolCount" class="pill pill-dark">0</span>
+        </button>
+
+        <button id="openSettingsBtn" class="btn btn-ghost" title="代理、Token、自定义源与大模型设置">
+          ⚙ 设置
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- 🔥 多平台热议（去重与事件聚类）专区 -->
+    <section class="section-block hot-cluster-section" id="hotClusterSection">
+      <div class="section-header">
+        <div class="section-title-group">
+          <h2>🔥 多平台热议 <span class="section-tag tag-fire">去重与跨源事件聚类</span></h2>
+          <p class="section-desc">
+            自动识别被 2 个及以上海外平台/媒体同时报道的同一件大事，标注出现次数，一眼锁定真爆款。
+          </p>
+        </div>
+        <div class="section-tools">
+          <span id="clusterSummary" class="muted-text">等待数据源加载...</span>
+          <button id="toggleClusterFoldBtn" class="btn btn-sm btn-ghost">收起</button>
+        </div>
+      </div>
+      <div id="hotClusterGrid" class="cluster-grid">
+        <div class="empty-hint">正在汇总各平台情报并进行跨源事件聚类...</div>
+      </div>
+    </section>
+
+    <!-- 核心双引擎：Hacker News + GitHub 飙升项目 -->
+    <section class="section-block">
+      <div class="section-header">
+        <div class="section-title-group">
+          <h2>⚡ 极客与开源一手引擎</h2>
+          <p class="section-desc">Hacker News 实时讨论热度 + GitHub 近 7 天飙升开源项目（带大白话解读提示词）</p>
+        </div>
+      </div>
+      <div class="board-grid board-grid-2" id="coreEngineGrid"></div>
+    </section>
+
+    <!-- 海外大厂人物与突发事件雷达（Google News RSS） -->
+    <section class="section-block">
+      <div class="section-header">
+        <div class="section-title-group">
+          <h2>📡 海外大厂人物与突发事件雷达 <span class="section-tag">Google News 免 Key</span></h2>
+          <p class="section-desc">追踪 Anthropic / OpenAI / DeepMind / 英伟达 / 核心掌门人与突发新品</p>
+        </div>
+        <div class="section-tools">
+          <div class="gnews-when-group" id="gnewsWhenGroup">
+            <button class="seg-btn" data-when="1h">近1小时</button>
+            <button class="seg-btn active" data-when="1d">近24小时</button>
+            <button class="seg-btn" data-when="7d">近7天</button>
+          </div>
+          <button id="manageKeywordsBtn" class="btn btn-sm btn-ghost">+ 管理监控关键词</button>
+        </div>
+      </div>
+      <div class="board-grid board-grid-3" id="gnewsGrid"></div>
+    </section>
+
+    <!-- AI 与海外科技媒体官方 RSS -->
+    <section class="section-block">
+      <div class="section-header">
+        <div class="section-title-group">
+          <h2>📰 AI 官方博客与海外科技媒体 RSS</h2>
+          <p class="section-desc">一手官方发布 + 深度科技媒体 + arXiv CS.AI 最新论文（支持自由增删自定义 RSS）</p>
+        </div>
+        <div class="section-tools">
+          <button id="manageRssBtn" class="btn btn-sm btn-ghost">+ 管理自定义 RSS</button>
+        </div>
+      </div>
+      <div class="board-grid board-grid-3" id="rssGrid"></div>
+    </section>
+  </main>
+
+  <!-- 右侧抽屉：我的选题池 -->
+  <div id="drawerBackdrop" class="backdrop hidden"></div>
+  <aside id="topicDrawer" class="drawer hidden" aria-label="我的选题池">
+    <div class="drawer-header">
+      <div>
+        <h3>🎬 我的选题池</h3>
+        <p class="drawer-sub">勾选 1～3 条热点打包，一键生成 Antigravity 抖音口播任务口令</p>
+      </div>
+      <button id="closeTopicDrawerBtn" class="icon-btn">✕</button>
+    </div>
+
+    <div class="drawer-toolbar">
+      <span id="selectedTopicCount" class="muted-text">已勾选 0 / 3 条</span>
+      <div class="drawer-toolbar-btns">
+        <button id="clearTopicPoolBtn" class="btn btn-sm btn-ghost">清空选题池</button>
+      </div>
+    </div>
+
+    <div id="topicPoolList" class="drawer-body"></div>
+
+    <div class="drawer-footer">
+      <button id="generatePromptBtn" class="btn btn-accent btn-block">
+        📋 一键生成并复制 Antigravity 口播任务口令
+      </button>
+      <div id="promptPreviewWrap" class="prompt-preview-wrap hidden">
+        <div class="prompt-preview-head">
+          <span>已生成口令（已复制到剪贴板，直接粘贴发给 Antigravity）</span>
+          <button id="copyPromptAgainBtn" class="btn btn-xs btn-ghost">再次复制</button>
+        </div>
+        <textarea id="promptPreviewText" rows="7" readonly></textarea>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 右侧抽屉：收藏夹 -->
+  <aside id="bookmarkDrawer" class="drawer hidden" aria-label="我的收藏夹">
+    <div class="drawer-header">
+      <div>
+        <h3>★ 我的收藏夹</h3>
+        <p class="drawer-sub">保存在本地 data.json，重启浏览器不丢失</p>
+      </div>
+      <button id="closeBookmarkDrawerBtn" class="icon-btn">✕</button>
+    </div>
+    <div id="bookmarkList" class="drawer-body"></div>
+  </aside>
+
+  <!-- 设置弹窗 -->
+  <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="系统设置">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>⚙ 雷达设置与自定义数据源</h3>
+        <button id="closeSettingsBtn" class="icon-btn">✕</button>
+      </div>
+
+      <div class="modal-tabs" id="settingsTabs">
+        <button class="tab-btn active" data-tab="network">网络与基础设置</button>
+        <button class="tab-btn" data-tab="keywords">大厂监控关键词</button>
+        <button class="tab-btn" data-tab="rss">自定义 RSS 源</button>
+        <button class="tab-btn" data-tab="llm">可选大模型翻译</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Tab 1: 网络与基础设置 -->
+        <div class="tab-panel active" data-panel="network">
+          <div class="form-group">
+            <label for="proxyInput">本地代理地址（可选，默认留空）</label>
+            <input
+              type="text"
+              id="proxyInput"
+              placeholder="例如：http://127.0.0.1:7890"
+            />
+            <small>如果你所在网络直连 OpenAI / Google News / HN 超时，填入本地代理地址并保存，所有源将自动走代理。</small>
+          </div>
+
+          <div class="form-group">
+            <label for="githubTokenInput">GitHub Personal Access Token（可选，默认留空）</label>
+            <input
+              type="password"
+              id="githubTokenInput"
+              placeholder="ghp_xxxxxxxxxxxxxxxxxxxx（不填也能用，已做 20 分钟缓存保护）"
+            />
+            <small>免登录每分钟约 10 次搜索额度；填入后可提升至每小时 5000 次。</small>
+          </div>
+
+          <div class="form-group">
+            <label for="refreshIntervalInput">自动刷新间隔（分钟，建议 ≥ 10）</label>
+            <input
+              type="number"
+              id="refreshIntervalInput"
+              min="5"
+              max="60"
+              value="10"
+            />
+            <small>默认 10 分钟，保护免费数据源不触发限流。</small>
+          </div>
+        </div>
+
+        <!-- Tab 2: 大厂监控关键词 (Google News RSS) -->
+        <div class="tab-panel" data-panel="keywords">
+          <p class="panel-tip">
+            支持英文布尔表达式（<code>OR</code>、引号精确短语如 <code>"Sam Altman"</code>），修改保存后立即生效。
+          </p>
+          <div id="gnewsEditorList" class="editor-list"></div>
+          <div class="add-row-box">
+            <h4>新增监控分组</h4>
+            <div class="inline-form">
+              <input type="text" id="newGnewsName" placeholder="分组名称（如：机器人与具身智能）" />
+              <input type="text" id="newGnewsQuery" placeholder='查询词（如："humanoid robot" OR Figure AI OR "Boston Dynamics"）' />
+              <button id="addGnewsGroupBtn" class="btn btn-primary btn-sm">添加分组</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: 自定义 RSS -->
+        <div class="tab-panel" data-panel="rss">
+          <p class="panel-tip">支持标准 RSS 2.0、Atom 及 arXiv RDF 订阅源，可自由开关内置源或新增自己的 RSS。</p>
+          <div id="rssEditorList" class="editor-list"></div>
+          <div class="add-row-box">
+            <h4>新增自定义 RSS 源</h4>
+            <div class="inline-form">
+              <input type="text" id="newRssName" placeholder="源名称（如：Simon Willison Blog）" />
+              <input type="text" id="newRssUrl" placeholder="RSS 地址（如：https://simonwillison.net/atom/everything/）" />
+              <button id="addRssBtn" class="btn btn-primary btn-sm">添加 RSS</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 4: 可选大模型翻译 -->
+        <div class="tab-panel" data-panel="llm">
+          <p class="panel-tip">
+            完全可选（不填不会报错，保持纯免费可用）。填写任意兼容 OpenAI 格式的接口后，每条新闻都会出现「大白话翻译 + 值得拍吗」按钮。
+          </p>
+          <div class="form-group">
+            <label for="llmBaseUrlInput">Base URL</label>
+            <input type="text" id="llmBaseUrlInput" placeholder="例如：https://api.deepseek.com/v1 或 https://api.openai.com/v1" />
+          </div>
+          <div class="form-group">
+            <label for="llmApiKeyInput">API Key</label>
+            <input type="password" id="llmApiKeyInput" placeholder="sk-..." />
+          </div>
+          <div class="form-group">
+            <label for="llmModelInput">模型名称</label>
+            <input type="text" id="llmModelInput" placeholder="例如：deepseek-chat / gpt-4o-mini / qwen-plus" />
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="cancelSettingsBtn" class="btn btn-ghost">取消</button>
+        <button id="saveSettingsBtn" class="btn btn-primary">保存设置并生效</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 轻提示 -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
